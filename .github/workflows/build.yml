@@ -1,0 +1,31 @@
+name: 모아폰 APK 만들기
+on:
+  push:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: 압축 풀기
+        run: unzip -o "$(ls *.zip | head -1)" -d .
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: android-actions/setup-android@v3
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+      - name: APK 빌드
+        run: gradle assembleRelease --no-daemon
+      - name: 파일 이름 정리
+        run: cp app/build/outputs/apk/release/app-release.apk moaphone.apk
+      - name: 릴리스에 올리기
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v1.${{ github.run_number }}
+          name: 모아폰 v1.${{ github.run_number }}
+          files: moaphone.apk
